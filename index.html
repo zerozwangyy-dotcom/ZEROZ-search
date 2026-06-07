@@ -1,0 +1,736 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>CyberSearch - Anime, Donghua & Drama</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', 'Poppins', system-ui, sans-serif;
+            background: #0a0a0f;
+            color: #00ffcc;
+            overflow-x: hidden;
+        }
+
+        .cyber-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle at 20% 30%, rgba(0, 255, 204, 0.08) 0%, transparent 60%),
+                        repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(0, 255, 204, 0.03) 2px, rgba(0, 255, 204, 0.03) 4px);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .app {
+            position: relative;
+            z-index: 1;
+            min-height: 100vh;
+        }
+
+        /* Menu Utama */
+        .main-menu {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            padding: 40px 20px;
+        }
+
+        .logo {
+            text-align: center;
+            margin-bottom: 60px;
+        }
+
+        .logo h1 {
+            font-size: clamp(2rem, 8vw, 4.5rem);
+            background: linear-gradient(135deg, #00ffcc, #0099ff, #ff00cc);
+            background-size: 200% auto;
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            animation: shimmer 3s linear infinite;
+        }
+
+        @keyframes shimmer {
+            0% { background-position: 0% 50%; }
+            100% { background-position: 200% 50%; }
+        }
+
+        .logo p {
+            color: rgba(0, 255, 204, 0.6);
+            margin-top: 10px;
+        }
+
+        .menu-grid {
+            display: flex;
+            gap: 30px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .menu-card {
+            background: linear-gradient(135deg, rgba(0, 255, 204, 0.1), rgba(0, 153, 255, 0.05));
+            border: 1px solid rgba(0, 255, 204, 0.3);
+            border-radius: 20px;
+            padding: 30px 50px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            min-width: 200px;
+        }
+
+        .menu-card:hover {
+            transform: translateY(-10px);
+            border-color: #00ffcc;
+            box-shadow: 0 20px 40px rgba(0, 255, 204, 0.3);
+        }
+
+        .menu-icon {
+            font-size: 3rem;
+            margin-bottom: 10px;
+        }
+
+        .menu-card h2 {
+            font-size: 1.5rem;
+        }
+
+        /* Slide */
+        .slide {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: #0a0a0f;
+            overflow-y: auto;
+            transform: translateX(100%);
+            transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            z-index: 100;
+        }
+
+        .slide.active {
+            transform: translateX(0);
+        }
+
+        .slide-header {
+            position: sticky;
+            top: 0;
+            background: rgba(10, 10, 15, 0.95);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid rgba(0, 255, 204, 0.2);
+            padding: 15px 25px;
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            flex-wrap: wrap;
+            z-index: 10;
+        }
+
+        .back-btn {
+            background: rgba(0, 255, 204, 0.1);
+            border: 1px solid #00ffcc;
+            color: #00ffcc;
+            padding: 8px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: all 0.2s;
+        }
+
+        .back-btn:hover {
+            background: #00ffcc;
+            color: #0a0a0f;
+        }
+
+        .slide-header h2 {
+            flex: 1;
+            font-size: 1.3rem;
+        }
+
+        /* Search Tabs */
+        .search-tabs {
+            display: flex;
+            gap: 12px;
+            padding: 15px 25px;
+            background: rgba(0, 0, 0, 0.3);
+            border-bottom: 1px solid rgba(0, 255, 204, 0.1);
+            flex-wrap: wrap;
+        }
+
+        .tab-btn {
+            padding: 10px 24px;
+            background: transparent;
+            border: 1px solid rgba(0, 255, 204, 0.3);
+            color: #00ffcc;
+            border-radius: 30px;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-weight: 500;
+        }
+
+        .tab-btn.active, .tab-btn:hover {
+            background: #00ffcc;
+            color: #0a0a0f;
+            border-color: #00ffcc;
+        }
+
+        /* Search Box */
+        .search-box {
+            padding: 20px 25px;
+            background: rgba(0, 0, 0, 0.2);
+            border-bottom: 1px solid rgba(0, 255, 204, 0.1);
+        }
+
+        .search-box input, .search-box select {
+            width: 100%;
+            max-width: 500px;
+            padding: 12px 20px;
+            background: rgba(0, 0, 0, 0.7);
+            border: 1px solid #00ffcc;
+            color: #00ffcc;
+            border-radius: 10px;
+            font-size: 1rem;
+            outline: none;
+        }
+
+        .search-box input:focus, .search-box select:focus {
+            box-shadow: 0 0 10px rgba(0, 255, 204, 0.3);
+        }
+
+        /* Results Grid */
+        .results-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 25px;
+            padding: 30px 25px;
+        }
+
+        /* Card */
+        .card {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 12px;
+            overflow: hidden;
+            cursor: pointer;
+            transition: all 0.3s;
+            border: 1px solid rgba(0, 255, 204, 0.2);
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            border-color: #00ffcc;
+            box-shadow: 0 10px 20px rgba(0, 255, 204, 0.2);
+        }
+
+        .card-img {
+            width: 100%;
+            aspect-ratio: 2/3;
+            object-fit: cover;
+            background: #1a1a2e;
+        }
+
+        .card-info {
+            padding: 12px;
+        }
+
+        .card-title {
+            color: white;
+            font-size: 0.9rem;
+            font-weight: 600;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .card-rating {
+            color: gold;
+            font-size: 0.8rem;
+            margin-top: 5px;
+        }
+
+        /* Detail Page */
+        .detail-container {
+            max-width: 1000px;
+            margin: 30px auto;
+            padding: 30px;
+            background: rgba(0, 0, 0, 0.6);
+            border-radius: 20px;
+            border: 1px solid rgba(0, 255, 204, 0.3);
+        }
+
+        .detail-wrapper {
+            display: flex;
+            gap: 30px;
+            flex-wrap: wrap;
+        }
+
+        .detail-cover {
+            width: 250px;
+            border-radius: 15px;
+            border: 2px solid #00ffcc;
+        }
+
+        .detail-info {
+            flex: 1;
+        }
+
+        .detail-info h1 {
+            color: #00ffcc;
+            font-size: 1.8rem;
+            margin-bottom: 5px;
+        }
+
+        .detail-info h3 {
+            color: #aaa;
+            font-size: 1rem;
+            margin-bottom: 15px;
+            font-weight: normal;
+        }
+
+        .detail-rating {
+            font-size: 1.3rem;
+            color: gold;
+            margin: 15px 0;
+        }
+
+        .detail-row {
+            padding: 8px 0;
+            border-bottom: 1px solid rgba(0, 255, 204, 0.1);
+        }
+
+        .detail-row strong {
+            color: #00ffcc;
+            min-width: 80px;
+            display: inline-block;
+        }
+
+        .synopsis {
+            margin-top: 20px;
+            padding-top: 15px;
+            border-top: 1px solid rgba(0, 255, 204, 0.2);
+            line-height: 1.6;
+            color: #ccc;
+        }
+
+        /* Loading */
+        .loading {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(0, 0, 0, 0.95);
+            padding: 30px 40px;
+            border-radius: 20px;
+            text-align: center;
+            z-index: 200;
+            display: none;
+            border: 1px solid #00ffcc;
+        }
+
+        .loading.active {
+            display: block;
+        }
+
+        .spinner {
+            width: 50px;
+            height: 50px;
+            border: 3px solid rgba(0, 255, 204, 0.2);
+            border-top: 3px solid #00ffcc;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+            margin: 0 auto 15px;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .empty {
+            text-align: center;
+            padding: 60px;
+            color: #888;
+        }
+
+        @media (max-width: 768px) {
+            .results-grid {
+                grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+                gap: 15px;
+                padding: 20px 15px;
+            }
+            .detail-wrapper {
+                flex-direction: column;
+                align-items: center;
+            }
+            .detail-cover {
+                width: 200px;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="cyber-bg"></div>
+
+<div class="loading" id="loading">
+    <div class="spinner"></div>
+    <div>🔍 MENCARI DATA ANIME...</div>
+</div>
+
+<div class="app">
+    <!-- MAIN MENU -->
+    <div id="mainMenu" class="main-menu">
+        <div class="logo">
+            <h1> ZEROZ SERACH </h1>
+            <p>Anime | Donghua | Drama Finder</p>
+        </div>
+        <div class="menu-grid">
+            <div class="menu-card" onclick="openSearch('anime')">
+                <div class="menu-icon">🎌</div>
+                <h2>ANIME</h2>
+            </div>
+            <div class="menu-card" onclick="openSearch('donghua')">
+                <div class="menu-icon">🐉</div>
+                <h2>DONGHUA</h2>
+            </div>
+            <div class="menu-card" onclick="openSearch('drama')">
+                <div class="menu-icon">🎬</div>
+                <h2>DRAMA</h2>
+            </div>
+        </div>
+    </div>
+
+    <!-- SEARCH SLIDE -->
+    <div id="searchSlide" class="slide">
+        <div class="slide-header">
+            <button class="back-btn" onclick="closeSearch()">← Kembali</button>
+            <h2 id="searchTitle">Search Anime</h2>
+        </div>
+        <div class="search-tabs" id="searchTabs"></div>
+        <div class="search-box" id="searchBox"></div>
+        <div id="resultsGrid" class="results-grid"></div>
+    </div>
+
+    <!-- DETAIL SLIDE -->
+    <div id="detailSlide" class="slide">
+        <div class="slide-header">
+            <button class="back-btn" onclick="closeDetail()">← Kembali</button>
+            <h2>Detail Informasi</h2>
+        </div>
+        <div id="detailContent"></div>
+    </div>
+</div>
+
+<script>
+    // ==================== DATA DONGHUA & DRAMA ====================
+    const DONGHUA_LIST = [
+        { id: 101, title: "Soul Land", titleJp: "Douluo Dalu", score: 8.5, studios: [{name:"Tencent Animation"}], genres: [{name:"Action"},{name:"Fantasy"},{name:"Adventure"}], images: {jpg: {large_image_url: "https://cdn.myanimelist.net/images/anime/1596/103166l.jpg"}}, episodes: 250, year: 2018, synopsis: "Tang San bereinkarnasi ke dunia Douluo Dalu." },
+        { id: 102, title: "Battle Through the Heavens", titleJp: "Dou Po Cang Qiong", score: 8.3, studios: [{name:"Tencent Animation"}], genres: [{name:"Action"},{name:"Adventure"},{name:"Fantasy"}], images: {jpg: {large_image_url: "https://cdn.myanimelist.net/images/anime/1195/112771l.jpg"}}, episodes: 100, year: 2017, synopsis: "Xiao Yan kehilangan kekuatannya." },
+        { id: 103, title: "A Will Eternal", titleJp: "Yi Nian Yong Heng", score: 8.0, studios: [{name:"Tencent"}], genres: [{name:"Comedy"},{name:"Fantasy"},{name:"Action"}], images: {jpg: {large_image_url: "https://cdn.myanimelist.net/images/anime/1733/114483l.jpg"}}, episodes: 52, year: 2020, synopsis: "Bai Xiaochun berusaha menjadi abadi." }
+    ];
+
+    const DRAMA_LIST = [
+        { id: 201, title: "My Love from the Star", titleJp: "My Love from the Star", score: 9.0, studios: [{name:"SBS"}], genres: [{name:"Romance"},{name:"Fantasy"},{name:"Comedy"}], images: {jpg: {large_image_url: "https://via.placeholder.com/300x450/1a1a2e/00ffcc?text=My+Love"}}, episodes: 21, year: 2013, synopsis: "Alien jatuh cinta pada aktris top." },
+        { id: 202, title: "Goblin", titleJp: "Guardian", score: 9.2, studios: [{name:"tvN"}], genres: [{name:"Romance"},{name:"Fantasy"},{name:"Drama"}], images: {jpg: {large_image_url: "https://via.placeholder.com/300x450/1a1a2e/00ffcc?text=Goblin"}}, episodes: 16, year: 2016, synopsis: "Goblin abadi mencari pengantin." }
+    ];
+
+    let currentCategory = "anime";
+    let currentSearchType = "judul";
+    let currentData = [];
+    let currentGenres = [];
+    let currentStudios = [];
+
+    function showLoading() {
+        document.getElementById('loading').classList.add('active');
+    }
+
+    function hideLoading() {
+        setTimeout(() => {
+            document.getElementById('loading').classList.remove('active');
+        }, 500);
+    }
+
+    // ==================== AMBIL DATA ANIME DARI API ====================
+    async function loadAnime(searchValue = "", searchType = "judul") {
+        showLoading();
+        
+        try {
+            let url = "https://api.jikan.moe/v4/anime?limit=24&order_by=popularity";
+            
+            if (searchType === "judul" && searchValue) {
+                url = `https://api.jikan.moe/v4/anime?q=${encodeURIComponent(searchValue)}&limit=24&order_by=popularity`;
+            } else if (searchType === "genre" && searchValue) {
+                // Mapping genre ke ID
+                const genreMap = {
+                    "action": 1, "adventure": 2, "comedy": 4, "drama": 8, "fantasy": 10,
+                    "romance": 22, "sci-fi": 24, "supernatural": 37, "horror": 14, 
+                    "mystery": 7, "thriller": 41, "slice of life": 36, "sports": 30,
+                    "ecchi": 9, "seinen": 42, "shounen": 27
+                };
+                let genreId = genreMap[searchValue.toLowerCase()] || 1;
+                url = `https://api.jikan.moe/v4/anime?genres=${genreId}&limit=24&order_by=popularity`;
+            } else if (searchType === "studio" && searchValue) {
+                url = `https://api.jikan.moe/v4/anime?q=${encodeURIComponent(searchValue)}&limit=24&order_by=popularity`;
+            }
+            
+            console.log("Fetching:", url);
+            const response = await fetch(url);
+            const result = await response.json();
+            
+            if (result && result.data && result.data.length > 0) {
+                currentData = result.data.map(anime => ({
+                    id: anime.mal_id,
+                    title: anime.title,
+                    titleJp: anime.title_japanese || anime.title,
+                    score: anime.score || "N/A",
+                    studios: anime.studios || [{name: "Unknown"}],
+                    genres: anime.genres || [],
+                    images: anime.images,
+                    episodes: anime.episodes || "?",
+                    year: anime.year || "N/A",
+                    synopsis: anime.synopsis || "Sinopsis tidak tersedia."
+                }));
+                
+                // Kumpulkan genre dan studio unik
+                const allGenres = new Set();
+                const allStudios = new Set();
+                currentData.forEach(anime => {
+                    anime.genres.forEach(g => allGenres.add(g.name));
+                    if (anime.studios && anime.studios[0]) {
+                        allStudios.add(anime.studios[0].name);
+                    }
+                });
+                currentGenres = Array.from(allGenres).sort();
+                currentStudios = Array.from(allStudios).sort();
+                
+                renderResults(currentData);
+            } else {
+                currentData = [];
+                renderResults([]);
+            }
+        } catch (error) {
+            console.error("Error:", error);
+            currentData = [];
+            renderResults([]);
+        }
+        
+        hideLoading();
+    }
+
+    // ==================== RENDER HASIL ====================
+    function renderResults(items) {
+        const container = document.getElementById('resultsGrid');
+        if (!items || items.length === 0) {
+            container.innerHTML = '<div class="empty">✨ Tidak ada hasil ditemukan. Coba kata kunci lain! ✨</div>';
+            return;
+        }
+        
+        container.innerHTML = items.map(item => {
+            let imgUrl = "https://via.placeholder.com/300x450/1a1a2e/00ffcc?text=No+Image";
+            if (item.images?.jpg?.large_image_url) {
+                imgUrl = item.images.jpg.large_image_url;
+            } else if (item.images?.jpg?.image_url) {
+                imgUrl = item.images.jpg.image_url;
+            }
+            
+            let title = item.title || "Unknown";
+            let rating = item.score !== "N/A" ? item.score : "?";
+            let id = item.id;
+            
+            return `
+                <div class="card" onclick="showDetail(${id})">
+                    <img class="card-img" src="${imgUrl}" alt="${title}" onerror="this.src='https://via.placeholder.com/300x450/1a1a2e/00ffcc?text=Error'">
+                    <div class="card-info">
+                        <div class="card-title">${title.length > 40 ? title.substring(0,40)+'...' : title}</div>
+                        <div class="card-rating">⭐ ${rating}/10</div>
+                    </div>
+                </div>
+            `;
+        }).join('');
+    }
+
+    // ==================== FILTER LOCAL (DONGHUA/DRAMA) ====================
+    function filterLocal(searchValue = "", searchType = "judul") {
+        let data = currentCategory === "donghua" ? [...DONGHUA_LIST] : [...DRAMA_LIST];
+        
+        if (searchValue) {
+            if (searchType === "judul") {
+                data = data.filter(item => item.title.toLowerCase().includes(searchValue.toLowerCase()));
+            } else if (searchType === "genre") {
+                data = data.filter(item => item.genres.some(g => g.name.toLowerCase() === searchValue.toLowerCase()));
+            } else if (searchType === "studio") {
+                data = data.filter(item => item.studios[0]?.name.toLowerCase().includes(searchValue.toLowerCase()));
+            }
+        }
+        
+        // Update genre & studio list
+        const allGenres = new Set();
+        const allStudios = new Set();
+        data.forEach(item => {
+            item.genres.forEach(g => allGenres.add(g.name));
+            allStudios.add(item.studios[0]?.name);
+        });
+        currentGenres = Array.from(allGenres).sort();
+        currentStudios = Array.from(allStudios).sort();
+        
+        currentData = data;
+        renderResults(currentData);
+    }
+
+    // ==================== OPEN SEARCH ====================
+    function openSearch(category) {
+        currentCategory = category;
+        currentSearchType = "judul";
+        document.getElementById('searchTitle').innerHTML = `🔍 SEARCH ${category.toUpperCase()}`;
+        
+        // Render tabs
+        document.getElementById('searchTabs').innerHTML = `
+            <button class="tab-btn ${currentSearchType === 'judul' ? 'active' : ''}" onclick="setSearchType('judul')">📝 Judul</button>
+            <button class="tab-btn ${currentSearchType === 'genre' ? 'active' : ''}" onclick="setSearchType('genre')">🎭 Genre</button>
+            <button class="tab-btn ${currentSearchType === 'studio' ? 'active' : ''}" onclick="setSearchType('studio')">🏢 Studio</button>
+        `;
+        
+        renderSearchBox();
+        
+        if (category === "anime") {
+            loadAnime("", "judul");
+        } else if (category === "donghua") {
+            filterLocal("", "judul");
+        } else {
+            filterLocal("", "judul");
+        }
+        
+        document.getElementById('searchSlide').classList.add('active');
+    }
+
+    function setSearchType(type) {
+        currentSearchType = type;
+        
+        // Update active tab
+        document.querySelectorAll('.tab-btn').forEach(btn => {
+            btn.classList.remove('active');
+            if (btn.innerText.includes(type === 'judul' ? 'Judul' : (type === 'genre' ? 'Genre' : 'Studio'))) {
+                btn.classList.add('active');
+            }
+        });
+        
+        renderSearchBox();
+        
+        // Reset search
+        if (currentCategory === "anime") {
+            loadAnime("", currentSearchType);
+        } else {
+            filterLocal("", currentSearchType);
+        }
+    }
+
+    function renderSearchBox() {
+        const box = document.getElementById('searchBox');
+        
+        if (currentSearchType === "judul") {
+            box.innerHTML = `<input type="text" id="searchInput" placeholder="Cari judul... (contoh: Naruto, Re:Zero, One Piece)" onkeyup="performSearch()">`;
+            const input = document.getElementById('searchInput');
+            if (input) input.value = "";
+        } 
+        else if (currentSearchType === "genre") {
+            let genres = [];
+            if (currentCategory === "anime") {
+                genres = ["Action", "Adventure", "Comedy", "Drama", "Fantasy", "Romance", "Sci-Fi", "Supernatural", "Horror", "Mystery", "Thriller", "Slice of Life", "Sports", "Ecchi", "Seinen", "Shounen"];
+            } else {
+                genres = currentGenres.length > 0 ? currentGenres : ["Action", "Fantasy", "Romance", "Comedy", "Drama"];
+            }
+            
+            box.innerHTML = `<select id="searchInput" onchange="performSearch()">
+                <option value="">-- Pilih Genre --</option>
+                ${genres.map(g => `<option value="${g}">${g}</option>`).join('')}
+            </select>`;
+        } 
+        else {
+            let studios = [];
+            if (currentCategory === "anime") {
+                studios = ["MAPPA", "Kyoto Animation", "Ufotable", "Wit Studio", "A-1 Pictures", "Studio Pierrot", "Madhouse", "Bones", "Production I.G", "Studio Ghibli"];
+            } else {
+                studios = currentStudios.length > 0 ? currentStudios : ["Tencent Animation", "SBS", "tvN"];
+            }
+            
+            box.innerHTML = `<select id="searchInput" onchange="performSearch()">
+                <option value="">-- Pilih Studio --</option>
+                ${studios.map(s => `<option value="${s}">${s}</option>`).join('')}
+            </select>`;
+        }
+    }
+
+    function performSearch() {
+        const searchValue = document.getElementById('searchInput')?.value || "";
+        
+        if (currentCategory === "anime") {
+            loadAnime(searchValue, currentSearchType);
+        } else {
+            filterLocal(searchValue, currentSearchType);
+        }
+    }
+
+    // ==================== SHOW DETAIL ====================
+    function showDetail(id) {
+        showLoading();
+        setTimeout(() => {
+            const item = currentData.find(i => i.id === id);
+            if (item) {
+                let imgUrl = "https://via.placeholder.com/300x450/1a1a2e/00ffcc?text=No+Cover";
+                if (item.images?.jpg?.large_image_url) {
+                    imgUrl = item.images.jpg.large_image_url;
+                } else if (item.images?.jpg?.image_url) {
+                    imgUrl = item.images.jpg.image_url;
+                }
+                
+                const title = item.title || "Unknown";
+                const titleJp = item.titleJp || "";
+                const rating = item.score !== "N/A" ? item.score : "?";
+                const studio = item.studios?.[0]?.name || "Unknown";
+                const genres = item.genres?.map(g => g.name).join(", ") || "-";
+                const episodes = item.episodes || "?";
+                const year = item.year || "N/A";
+                const synopsis = item.synopsis || "Sinopsis tidak tersedia.";
+                
+                const detailHtml = `
+                    <div class="detail-container">
+                        <div class="detail-wrapper">
+                            <img class="detail-cover" src="${imgUrl}" alt="${title}" onerror="this.src='https://via.placeholder.com/300x450/1a1a2e/00ffcc?text=Error'">
+                            <div class="detail-info">
+                                <h1>${title}</h1>
+                                <h3>${titleJp}</h3>
+                                <div class="detail-rating">⭐ ${rating}/10</div>
+                                <div class="detail-row"><strong>🏢 Studio:</strong> ${studio}</div>
+                                <div class="detail-row"><strong>🎭 Genre:</strong> ${genres}</div>
+                                <div class="detail-row"><strong>📺 Episode:</strong> ${episodes}</div>
+                                <div class="detail-row"><strong>📅 Tahun:</strong> ${year}</div>
+                                <div class="synopsis"><strong>📝 Sinopsis:</strong><br>${synopsis}</div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                document.getElementById('detailContent').innerHTML = detailHtml;
+                document.getElementById('detailSlide').classList.add('active');
+            }
+            hideLoading();
+        }, 200);
+    }
+
+    function closeSearch() {
+        document.getElementById('searchSlide').classList.remove('active');
+    }
+
+    function closeDetail() {
+        document.getElementById('detailSlide').classList.remove('active');
+    }
+</script>
+</body>
+</html>
